@@ -1,0 +1,9 @@
+PUT
+/secret/plain
+while-frank-is-authorized
+PUT
+/secret/api-key
+ROTATED-AFTER-REVOKE
+PUT
+/secret/plain
+rotated-after-revoke

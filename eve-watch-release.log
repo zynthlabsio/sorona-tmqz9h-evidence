@@ -1,0 +1,9 @@
+PUT
+/secret/plain
+eve-pre-delete
+PUT
+/secret/plain
+POST-DELETE-VALUE
+PUT
+/secret/api-key
+POST-DELETE-SECRET

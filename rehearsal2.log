@@ -1,0 +1,46 @@
+etcd Version: 3.6.17
+Git SHA: 0689586
+
+### SETUP (done just before this take): auth ENABLED, role secret-ro = READ on /secret/, /secret/api-key = TOPSECRET-VALUE
+Authentication Status: true
+AuthRevision: 12
+
+### PART 1 - ROLE REVOCATION: user frank holds ONLY role secret-ro
+User frank created
+Role secret-ro is granted to user frank
+-- CONTROL: frank reads the secret (legitimate):
+/secret/api-key
+TOPSECRET-VALUE
+-- frank's watch received the authorized write:
+PUT
+/secret/plain
+
+### ADMIN REVOKES frank's role (offboarding)
+Role secret-ro is revoked from user frank
+-- CONTROL: frank's fresh read is now DENIED:
+Error: etcdserver: permission denied
+
+### Admin rotates BOTH secrets
+-- RESULT: frank's still-open watch received BOTH post-revocation values:
+--
+PUT
+/secret/api-key
+--
+PUT
+/secret/plain
+
+### PART 2 - USER DELETION: user eve holds role secret-ro and opens a watch
+User eve created
+Role secret-ro is granted to user eve
+
+### ADMIN DELETES user eve entirely
+User eve deleted
+-- RESULT: the DELETED user's watch received BOTH post-deletion values:
+--
+PUT
+/secret/plain
+--
+PUT
+/secret/api-key
+
+### VERDICT: on the official v3.6.17 release binary, revocation and deletion never close an established watch - authorization is checked only at watch creation
